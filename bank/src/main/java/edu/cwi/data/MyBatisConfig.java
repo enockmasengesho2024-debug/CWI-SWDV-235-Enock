@@ -31,26 +31,20 @@ public final class MyBatisConfig implements AutoCloseable {
         factory = new SqlSessionFactoryBuilder().build(config);
     }
 
-    public static MyBatisConfig fromEnvironment() {
+    public static MyBatisConfig forLocalMySql() {
         HikariConfig pool = new HikariConfig();
-        pool.setJdbcUrl(System.getenv().getOrDefault(
-                "DB_URL", "jdbc:mysql://localhost:3306/online_bank"));
-        pool.setUsername(required("DB_USER"));
-        pool.setPassword(required("DB_PASSWORD"));
+
+        pool.setJdbcUrl("jdbc:mysql://localhost:3306/online_bank");
+        pool.setUsername("root");
+        pool.setPassword("mysqls");
         pool.setDriverClassName("com.mysql.cj.jdbc.Driver");
+
         pool.setMaximumPoolSize(5);
         pool.setMinimumIdle(1);
         pool.setConnectionTimeout(10_000);
         pool.setPoolName("OnlineBankPool");
-        return new MyBatisConfig(new HikariDataSource(pool));
-    }
 
-    private static String required(String name) {
-        String value = System.getenv(name);
-        if (value == null || value.isBlank()) {
-            throw new IllegalStateException("Set the " + name + " environment variable before running.");
-        }
-        return value;
+        return new MyBatisConfig(new HikariDataSource(pool));
     }
 
     public SqlSessionFactory getSqlSessionFactory() {

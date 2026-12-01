@@ -25,7 +25,7 @@ public class SetAdminPassword {
             Arrays.fill(second, '\0');
         }
         String hash = Passwords.hash(password);
-        try (MyBatisConfig database = MyBatisConfig.fromEnvironment()) {
+        try (MyBatisConfig database = MyBatisConfig.forLocalMySql()) {
             database.write(session -> {
                 UserMapper mapper = session.getMapper(UserMapper.class);
                 User admin = mapper.findByUsername("admin");

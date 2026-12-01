@@ -32,7 +32,7 @@ public class Main {
     }
 
     public static Javalin createApp() {
-        return createApp(MyBatisConfig.fromEnvironment());
+        return createApp(MyBatisConfig.forLocalMySql());
     }
 
     public static Javalin createApp(MyBatisConfig database) {

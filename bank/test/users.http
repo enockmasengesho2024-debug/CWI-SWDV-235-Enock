@@ -12,9 +12,9 @@ Content-Type: application/json
 Cookie: javalin-cookie-store=eyJ1c2VyLWlkIjoxLCJ1c2VyLXJvbGUiOiJBRE1JTiJ9
 
 {
-    "username": "gradingcustomer01",
+    "username": "gradingcustomer12",
     "password": "password",
-    "email": "gradingcustomer01@example.com",
+    "email": "gradingcustomer012@example.com",
     "firstName": "Test",
     "lastName": "Guy",
     "role": "CUSTOMER"

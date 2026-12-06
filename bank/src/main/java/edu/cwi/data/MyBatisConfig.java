@@ -36,7 +36,7 @@ public final class MyBatisConfig implements AutoCloseable {
 
         pool.setJdbcUrl("jdbc:mysql://localhost:3306/online_bank");
         pool.setUsername("root");
-        pool.setPassword("mysqls");
+        pool.setPassword("mysqlsa");
         pool.setDriverClassName("com.mysql.cj.jdbc.Driver");
 
         pool.setMaximumPoolSize(5);

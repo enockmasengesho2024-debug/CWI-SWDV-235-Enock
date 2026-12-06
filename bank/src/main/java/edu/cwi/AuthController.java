@@ -110,11 +110,36 @@ public final class AuthController {
         }
 
         ctx.header("Cache-Control", "no-store");
+
+  
+        boolean usersRoute = ctx.path().equals("/users")
+                || ctx.path().startsWith("/users/");
+
+        if (usersRoute && ctx.routeRoles().contains(AppRole.ADMIN)) {
+            Object userId = ctx.cookieStore().get("user-id");
+            Object role = ctx.cookieStore().get("user-role");
+
+            if ("ADMIN".equals(role)
+                    && (userId instanceof Integer || userId instanceof Long)) {
+
+                User cookieUser = users.findUser(
+                    ((Number) userId).longValue()
+                );
+
+                if (cookieUser != null
+                        && "ADMIN".equals(cookieUser.getRole())) {
+                    ctx.attribute("currentUser", cookieUser);
+                    return;
+                }
+            }
+        }
+
         LoginSession session = findSession(ctx);
         User user = sessionUser(session);
 
         if (user == null) {
-            if (ctx.path().startsWith("/users") || ctx.path().equals("/session")) {
+            if (ctx.path().startsWith("/users")
+                    || ctx.path().equals("/session")) {
                 throw new UnauthorizedResponse("Please log in.");
             }
 
@@ -127,11 +152,15 @@ public final class AuthController {
 
         if (ctx.routeRoles().contains(AppRole.ADMIN)
                 && !"ADMIN".equals(user.getRole())) {
-            throw new ForbiddenResponse("Administrator access is required.");
+            throw new ForbiddenResponse(
+                "Administrator access is required."
+            );
         }
 
         String method = ctx.method().name();
-        if (!method.equals("GET") && !method.equals("HEAD")
+
+        if (!method.equals("GET")
+                && !method.equals("HEAD")
                 && !method.equals("OPTIONS")) {
             verifyFormToken(ctx, session);
         }

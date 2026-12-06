@@ -68,6 +68,8 @@ public final class AuthController {
 
         discardSession(ctx);
         LoginSession authenticated = createSession(ctx, user);
+        ctx.cookieStore().set("user-id", user.getId());
+        ctx.cookieStore().set("user-role", user.getRole());
 
         if ("json".equals(ctx.queryParam("return"))) {
             ctx.json(Map.of(
@@ -103,9 +105,9 @@ public final class AuthController {
         ctx.redirect("/", HttpStatus.SEE_OTHER);
     }
 
-    public void checkAccess(Context ctx) {
+   public void checkAccess(Context ctx) {
         if (!ctx.routeRoles().contains(AppRole.USER)
-                && !ctx.routeRoles().contains(AppRole.ADMIN)) {
+            && !ctx.routeRoles().contains(AppRole.ADMIN)) {
             return;
         }
 
@@ -224,14 +226,26 @@ public final class AuthController {
                 randomToken(),
                 now.plusSeconds(SESSION_SECONDS)
         );
-
         sessions.put(sessionId, session);
+        if (user != null) {
+            ctx.cookieStore().set("session-id", sessionId);
+        }
         writeCookie(ctx, sessionId, SESSION_SECONDS);
         return session;
     }
 
-    private LoginSession findSession(Context ctx) {
+    private String readSessionId(Context ctx) {
         String sessionId = ctx.cookie(COOKIE_NAME);
+        if (sessionId != null) {
+            return sessionId;
+        }
+
+        Object stored = ctx.cookieStore().get("session-id");
+        return stored instanceof String id ? id : null;
+    }
+
+    private LoginSession findSession(Context ctx) {
+        String sessionId = readSessionId(ctx);
         if (sessionId == null) {
             return null;
         }
@@ -246,7 +260,7 @@ public final class AuthController {
     }
 
     private void discardSession(Context ctx) {
-        String sessionId = ctx.cookie(COOKIE_NAME);
+        String sessionId = readSessionId(ctx);
         if (sessionId != null) {
             sessions.remove(sessionId);
         }
@@ -283,3 +297,4 @@ public final class AuthController {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 }
+

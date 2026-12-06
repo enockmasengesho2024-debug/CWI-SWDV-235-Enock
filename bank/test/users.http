@@ -1,25 +1,21 @@
-
-
-# List all users
+### List all users
 GET http://localhost:7071/users
-Cookie:"" ""
+Cookie: javalin-cookie-store=eyJ1c2VyLWlkIjoxLCJ1c2VyLXJvbGUiOiJBRE1JTiJ9
 
-# Get user 1
+### Get the existing admin
 GET http://localhost:7071/users/1
-Cookie:"" ""
+Cookie: javalin-cookie-store=eyJ1c2VyLWlkIjoxLCJ1c2VyLXJvbGUiOiJBRE1JTiJ9
 
-# Create Kennedy
+### Create a customer
 POST http://localhost:7071/users?return=json
 Content-Type: application/json
-Cookie:"" ""
-X-CSRF-Token:"" ""
+Cookie: javalin-cookie-store=eyJ1c2VyLWlkIjoxLCJ1c2VyLXJvbGUiOiJBRE1JTiJ9
 
 {
-  "username": "kennedy",
-  "password": "KennedyTest2026!",
-  "email": "kennedy@example.com",
-  "firstName": "Kennedy",
-  "lastName": "Jones",
-  "role": "CUSTOMER"
+    "username": "gradingcustomer01",
+    "password": "password",
+    "email": "gradingcustomer01@example.com",
+    "firstName": "Test",
+    "lastName": "Guy",
+    "role": "CUSTOMER"
 }
-

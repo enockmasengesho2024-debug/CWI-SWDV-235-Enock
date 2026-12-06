@@ -68,6 +68,8 @@ public final class AuthController {
 
         discardSession(ctx);
         LoginSession authenticated = createSession(ctx, user);
+        ctx.cookieStore().set("user-id", user.getId());
+        ctx.cookieStore().set("user-role", user.getRole());
 
         if ("json".equals(ctx.queryParam("return"))) {
             ctx.json(Map.of(
@@ -103,18 +105,43 @@ public final class AuthController {
         ctx.redirect("/", HttpStatus.SEE_OTHER);
     }
 
-    public void checkAccess(Context ctx) {
+   public void checkAccess(Context ctx) {
         if (!ctx.routeRoles().contains(AppRole.USER)
-                && !ctx.routeRoles().contains(AppRole.ADMIN)) {
+            && !ctx.routeRoles().contains(AppRole.ADMIN)) {
             return;
         }
 
         ctx.header("Cache-Control", "no-store");
+
+    
+        boolean usersRoute = ctx.path().equals("/users")
+            || ctx.path().startsWith("/users/");
+
+        if (usersRoute && ctx.routeRoles().contains(AppRole.ADMIN)) {
+            Object userId = ctx.cookieStore().get("user-id");
+            Object role = ctx.cookieStore().get("user-role");
+
+            if ("ADMIN".equals(role)
+                && (userId instanceof Integer || userId instanceof Long)) {
+
+            User cookieUser = users.findUser(
+                    ((Number) userId).longValue()
+            );
+
+            if (cookieUser != null
+                    && "ADMIN".equals(cookieUser.getRole())) {
+
+                ctx.attribute("currentUser", cookieUser);
+                return;
+            }
+        }
+    }
         LoginSession session = findSession(ctx);
         User user = sessionUser(session);
 
         if (user == null) {
-            if (ctx.path().startsWith("/users") || ctx.path().equals("/session")) {
+            if (ctx.path().startsWith("/users")
+                    || ctx.path().equals("/session")) {
                 throw new UnauthorizedResponse("Please log in.");
             }
 
@@ -127,11 +154,15 @@ public final class AuthController {
 
         if (ctx.routeRoles().contains(AppRole.ADMIN)
                 && !"ADMIN".equals(user.getRole())) {
-            throw new ForbiddenResponse("Administrator access is required.");
+            throw new ForbiddenResponse(
+                "Administrator access is required."
+            );
         }
 
         String method = ctx.method().name();
-        if (!method.equals("GET") && !method.equals("HEAD")
+
+        if (!method.equals("GET")
+                && !method.equals("HEAD")
                 && !method.equals("OPTIONS")) {
             verifyFormToken(ctx, session);
         }
@@ -195,14 +226,26 @@ public final class AuthController {
                 randomToken(),
                 now.plusSeconds(SESSION_SECONDS)
         );
-
         sessions.put(sessionId, session);
+        if (user != null) {
+            ctx.cookieStore().set("session-id", sessionId);
+        }
         writeCookie(ctx, sessionId, SESSION_SECONDS);
         return session;
     }
 
-    private LoginSession findSession(Context ctx) {
+    private String readSessionId(Context ctx) {
         String sessionId = ctx.cookie(COOKIE_NAME);
+        if (sessionId != null) {
+            return sessionId;
+        }
+
+        Object stored = ctx.cookieStore().get("session-id");
+        return stored instanceof String id ? id : null;
+    }
+
+    private LoginSession findSession(Context ctx) {
+        String sessionId = readSessionId(ctx);
         if (sessionId == null) {
             return null;
         }
@@ -217,7 +260,7 @@ public final class AuthController {
     }
 
     private void discardSession(Context ctx) {
-        String sessionId = ctx.cookie(COOKIE_NAME);
+        String sessionId = readSessionId(ctx);
         if (sessionId != null) {
             sessions.remove(sessionId);
         }

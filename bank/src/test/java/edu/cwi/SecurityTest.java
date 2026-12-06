@@ -96,7 +96,7 @@ public class SecurityTest {
 
         if (source != null) {
             try (Connection connection = source.getConnection();
-                 Statement statement = connection.createStatement()) {
+                Statement statement = connection.createStatement()) {
                 statement.execute("SHUTDOWN");
             }
         }

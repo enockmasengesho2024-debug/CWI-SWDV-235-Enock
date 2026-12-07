@@ -16,6 +16,7 @@ Cookie: javalin-cookie-store=eyJ1c2VyLWlkIjoxLCJ1c2VyLXJvbGUiOiJBRE1JTiJ9
     "password": "password",
     "email": "gradingcustomer012@example.com",
     "firstName": "Test",
-    "lastName": "Guy",
+    "lastName": "Customer",
     "role": "CUSTOMER"
 }
+

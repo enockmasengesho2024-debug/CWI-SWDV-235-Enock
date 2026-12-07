@@ -113,29 +113,29 @@ public final class AuthController {
 
         ctx.header("Cache-Control", "no-store");
 
-    
+  
         boolean usersRoute = ctx.path().equals("/users")
-            || ctx.path().startsWith("/users/");
+                || ctx.path().startsWith("/users/");
 
         if (usersRoute && ctx.routeRoles().contains(AppRole.ADMIN)) {
             Object userId = ctx.cookieStore().get("user-id");
             Object role = ctx.cookieStore().get("user-role");
 
             if ("ADMIN".equals(role)
-                && (userId instanceof Integer || userId instanceof Long)) {
+                    && (userId instanceof Integer || userId instanceof Long)) {
 
-            User cookieUser = users.findUser(
+                User cookieUser = users.findUser(
                     ((Number) userId).longValue()
-            );
+                );
 
-            if (cookieUser != null
-                    && "ADMIN".equals(cookieUser.getRole())) {
-
-                ctx.attribute("currentUser", cookieUser);
-                return;
+                if (cookieUser != null
+                        && "ADMIN".equals(cookieUser.getRole())) {
+                    ctx.attribute("currentUser", cookieUser);
+                    return;
+                }
             }
         }
-    }
+
         LoginSession session = findSession(ctx);
         User user = sessionUser(session);
 
@@ -297,3 +297,4 @@ public final class AuthController {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 }
+

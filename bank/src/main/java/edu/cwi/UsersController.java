@@ -25,8 +25,8 @@ public final class UsersController implements CrudHandler {
     }
 
     public record UserRequest(String username, String password, String email,
-                              String firstName, String lastName, String role,
-                              BigDecimal openingDeposit) {}
+                            String firstName, String lastName, String role,
+                            BigDecimal openingDeposit) {}
 
     @Override
     public void getAll(Context ctx) {
